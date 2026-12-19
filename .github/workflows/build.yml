@@ -1,0 +1,28 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          # SDK from global.json builds the net8.0 projects; the 8.0 runtime runs the tests.
+          global-json-file: global.json
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore SalesDashboard.sln
+
+      - name: Build
+        run: dotnet build SalesDashboard.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test SalesDashboard.sln --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage"
