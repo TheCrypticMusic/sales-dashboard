@@ -1,0 +1,86 @@
+@{
+    ViewData["Title"] = "Overview";
+}
+
+<div class="page-heading">
+    <h1>Sales overview</h1>
+
+    <form id="filters" class="filters">
+        <label>
+            From
+            <input type="date" id="from" name="from" />
+        </label>
+        <label>
+            To
+            <input type="date" id="to" name="to" />
+        </label>
+        <button type="submit">Apply</button>
+        <button type="button" id="reset" class="secondary">Reset</button>
+    </form>
+</div>
+
+<p id="status" class="status" role="status" hidden></p>
+
+<section class="kpis" aria-label="Key figures">
+    <div class="kpi">
+        <span class="kpi-label">Revenue</span>
+        <span class="kpi-value" id="kpi-revenue">–</span>
+    </div>
+    <div class="kpi">
+        <span class="kpi-label">Sales</span>
+        <span class="kpi-value" id="kpi-sales">–</span>
+    </div>
+    <div class="kpi">
+        <span class="kpi-label">Units sold</span>
+        <span class="kpi-value" id="kpi-units">–</span>
+    </div>
+    <div class="kpi">
+        <span class="kpi-label">Average sale</span>
+        <span class="kpi-value" id="kpi-average">–</span>
+    </div>
+</section>
+
+<section class="card card-wide">
+    <h2>Revenue by month</h2>
+    <div class="chart-box chart-box-tall">
+        <canvas id="monthly-chart" role="img" aria-label="Line chart of revenue by month"></canvas>
+    </div>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h2>Revenue by category</h2>
+        <div class="chart-box">
+            <canvas id="category-chart" role="img" aria-label="Bar chart of revenue by product category"></canvas>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Revenue by region</h2>
+        <div class="chart-box">
+            <canvas id="region-chart" role="img" aria-label="Bar chart of revenue by region"></canvas>
+        </div>
+    </section>
+</div>
+
+<section class="card">
+    <h2>Top products</h2>
+    <div class="table-scroll">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col" class="col-category">Category</th>
+                    <th scope="col" class="num">Units</th>
+                    <th scope="col" class="num">Revenue</th>
+                </tr>
+            </thead>
+            <tbody id="top-products"></tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/lib/chart.js/dist/chart.umd.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}
