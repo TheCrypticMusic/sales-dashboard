@@ -47,9 +47,10 @@ In Development the app runs the migrations and seeds the sample data on startup,
 
 ```bash
 dotnet test
+node --test tests/js/*.test.js
 ```
 
-The tests don't need SQL Server. The service tests use EF Core's in-memory provider with a small data set whose totals can be checked by hand. The API tests start the whole app with `WebApplicationFactory`.
+The tests don't need SQL Server. The service tests use EF Core's in-memory provider with a small data set whose totals can be checked by hand. The API tests start the whole app with `WebApplicationFactory`. The JavaScript tests use Node's built-in test runner (Node 22 or later), so there's nothing to install.
 
 ## API
 

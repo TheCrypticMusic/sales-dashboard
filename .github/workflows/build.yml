@@ -18,6 +18,10 @@ jobs:
           global-json-file: global.json
           dotnet-version: 8.0.x
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Restore
         run: dotnet restore SalesDashboard.sln
 
@@ -26,3 +30,6 @@ jobs:
 
       - name: Test
         run: dotnet test SalesDashboard.sln --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage"
+
+      - name: Test JavaScript
+        run: node --test tests/js/*.test.js
