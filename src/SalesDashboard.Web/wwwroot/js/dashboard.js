@@ -15,6 +15,7 @@
 
   const charts = {};
   let lastSummary = null;
+  let currentRequest = null;
 
   function cssVar(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -31,11 +32,16 @@
     if (fromInput.value) params.set('from', fromInput.value);
     if (toInput.value) params.set('to', toInput.value);
 
+    // Only the newest request counts, so drop any that's still loading
+    currentRequest?.abort();
+    const request = new AbortController();
+    currentRequest = request;
+
     document.body.classList.add('loading');
     setStatus('');
 
     try {
-      const response = await fetch(`/api/sales/summary?${params}`);
+      const response = await fetch(`/api/sales/summary?${params}`, { signal: request.signal });
       if (!response.ok) {
         const problem = await response.json().catch(() => null);
         const firstError = problem?.errors ? Object.values(problem.errors)[0][0] : null;
@@ -55,9 +61,10 @@
         setStatus('No sales in this date range.');
       }
     } catch (err) {
+      if (request.signal.aborted) return;
       setStatus(`Couldn't load sales data: ${err.message}`, true);
     } finally {
-      document.body.classList.remove('loading');
+      if (request === currentRequest) document.body.classList.remove('loading');
     }
   }
 
