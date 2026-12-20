@@ -88,7 +88,16 @@ public class SalesSummaryService(SalesDbContext db) : ISalesSummaryService
             return null;
         }
 
-        return (from ?? first.Value, to ?? last.Value);
+        var start = from ?? first.Value;
+        var end = to ?? last.Value;
+
+        // The date we were given can be outside the sales we have, which would put start after end
+        if (start > end)
+        {
+            return from.HasValue ? (start, start) : (end, end);
+        }
+
+        return (start, end);
     }
 
     // Months with no sales still need a point on the chart

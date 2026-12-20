@@ -106,6 +106,34 @@ public class SalesSummaryServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Only_from_given_after_the_last_sale_returns_an_empty_day()
+    {
+        TestData.AddStandardSales(_db);
+        var from = new DateOnly(2026, 1, 1);
+
+        var summary = await _service.GetSummaryAsync(from, null);
+
+        Assert.Equal(from, summary.From);
+        Assert.Equal(from, summary.To);
+        Assert.Equal(0, summary.SaleCount);
+        Assert.Equal([new MonthlyRevenue(2026, 1, 0m)], summary.Monthly);
+    }
+
+    [Fact]
+    public async Task Only_to_given_before_the_first_sale_returns_an_empty_day()
+    {
+        TestData.AddStandardSales(_db);
+        var to = new DateOnly(2023, 6, 1);
+
+        var summary = await _service.GetSummaryAsync(null, to);
+
+        Assert.Equal(to, summary.From);
+        Assert.Equal(to, summary.To);
+        Assert.Equal(0, summary.SaleCount);
+        Assert.Equal([new MonthlyRevenue(2023, 6, 0m)], summary.Monthly);
+    }
+
+    [Fact]
     public async Task Category_and_region_totals_are_ordered_by_revenue()
     {
         TestData.AddStandardSales(_db);
