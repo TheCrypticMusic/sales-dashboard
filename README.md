@@ -55,7 +55,7 @@ The tests don't need SQL Server. The service tests use EF Core's in-memory provi
 
 `GET /api/sales/summary?from=2025-01-01&to=2025-03-31`
 
-`from` and `to` are optional and inclusive. Leave them out to get everything. An invalid date, `from` after `to`, or a range longer than 10 years returns a 400 with the validation errors.
+`from` and `to` are optional, inclusive and in `yyyy-MM-dd` format. Leave them out to get everything. An invalid date, `from` after `to`, or a range longer than 10 years returns a 400 with the validation errors.
 
 The response looks like this (lists cut down to one item):
 

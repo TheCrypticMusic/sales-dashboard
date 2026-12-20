@@ -52,6 +52,25 @@ public class SalesApiTests(SalesApiFactory factory) : IClassFixture<SalesApiFact
         Assert.Contains("from", problem.Errors.Keys);
     }
 
+    [Fact]
+    public async Task Invalid_date_error_says_which_format_to_use()
+    {
+        var response = await _client.GetAsync("/api/sales/summary?from=01/02/2024");
+
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+        Assert.NotNull(problem);
+        Assert.Equal(["'01/02/2024' is not a valid date. Use yyyy-MM-dd."], problem.Errors["from"]);
+    }
+
+    [Fact]
+    public async Task Blank_dates_are_treated_as_not_given()
+    {
+        var summary = await _client.GetFromJsonAsync<SalesSummary>("/api/sales/summary?from=&to=");
+
+        Assert.NotNull(summary);
+        Assert.Equal(330m, summary.TotalRevenue);
+    }
+
     [Theory]
     [InlineData("from=0024-01-01&to=2024-12-31")]
     [InlineData("from=0024-01-01")]
@@ -78,6 +97,9 @@ public class SalesApiTests(SalesApiFactory factory) : IClassFixture<SalesApiFact
     [Theory]
     [InlineData("from=yesterday")]
     [InlineData("to=2024-13-01")]
+    [InlineData("from=01/02/2024")]
+    [InlineData("to=03/04/2024")]
+    [InlineData("from=2024-1-5")]
     public async Task Invalid_dates_are_a_bad_request(string query)
     {
         var response = await _client.GetAsync($"/api/sales/summary?{query}");

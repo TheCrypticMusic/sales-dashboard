@@ -13,7 +13,9 @@ public class SalesController(ISalesSummaryService summaryService) : ControllerBa
     [ProducesResponseType(typeof(SalesSummary), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<SalesSummary>> GetSummary(
-        [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, CancellationToken cancellationToken)
+        [FromQuery, ModelBinder(typeof(IsoDateBinder))] DateOnly? from,
+        [FromQuery, ModelBinder(typeof(IsoDateBinder))] DateOnly? to,
+        CancellationToken cancellationToken)
     {
         if (from > to)
         {
