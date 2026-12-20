@@ -58,6 +58,16 @@ public class SalesSummaryServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Monthly_works_up_to_the_last_month_a_date_can_hold()
+    {
+        TestData.AddStandardSales(_db);
+
+        var summary = await _service.GetSummaryAsync(new DateOnly(9999, 11, 1), DateOnly.MaxValue);
+
+        Assert.Equal([new MonthlyRevenue(9999, 11, 0m), new MonthlyRevenue(9999, 12, 0m)], summary.Monthly);
+    }
+
+    [Fact]
     public async Task Date_range_filters_sales()
     {
         TestData.AddStandardSales(_db);

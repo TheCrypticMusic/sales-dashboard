@@ -106,8 +106,13 @@ public class SalesSummaryService(SalesDbContext db) : ISalesSummaryService
     {
         var months = new List<MonthlyRevenue>();
 
-        for (var month = new DateOnly(start.Year, start.Month, 1); month <= end; month = month.AddMonths(1))
+        var firstMonth = new DateOnly(start.Year, start.Month, 1);
+        var monthCount = (end.Year - start.Year) * 12 + end.Month - start.Month + 1;
+
+        // Counting avoids stepping past December 9999, which DateOnly can't hold
+        for (var i = 0; i < monthCount; i++)
         {
+            var month = firstMonth.AddMonths(i);
             revenueByMonth.TryGetValue((month.Year, month.Month), out var revenue);
             months.Add(new MonthlyRevenue(month.Year, month.Month, revenue));
         }
