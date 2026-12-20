@@ -53,6 +53,29 @@ public class SalesApiTests(SalesApiFactory factory) : IClassFixture<SalesApiFact
     }
 
     [Theory]
+    [InlineData("from=0024-01-01&to=2024-12-31")]
+    [InlineData("from=0024-01-01")]
+    [InlineData("from=2014-01-01&to=2024-01-02")]
+    public async Task Range_over_ten_years_is_a_bad_request(string query)
+    {
+        var response = await _client.GetAsync($"/api/sales/summary?{query}");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+        Assert.NotNull(problem);
+        Assert.Equal(["The date range can't be longer than 10 years."], problem.Errors["from"]);
+    }
+
+    [Fact]
+    public async Task Range_of_exactly_ten_years_is_allowed()
+    {
+        var response = await _client.GetAsync("/api/sales/summary?from=2014-01-01&to=2024-01-01");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Theory]
     [InlineData("from=yesterday")]
     [InlineData("to=2024-13-01")]
     public async Task Invalid_dates_are_a_bad_request(string query)

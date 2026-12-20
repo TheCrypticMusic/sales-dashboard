@@ -7,6 +7,7 @@ namespace SalesDashboard.Web.Services;
 public class SalesSummaryService(SalesDbContext db) : ISalesSummaryService
 {
     private const int TopProductCount = 5;
+    private const int MaxRangeYears = 10;
 
     public async Task<SalesSummary> GetSummaryAsync(DateOnly? from, DateOnly? to, CancellationToken cancellationToken = default)
     {
@@ -17,6 +18,12 @@ public class SalesSummaryService(SalesDbContext db) : ISalesSummaryService
         }
 
         var (start, end) = range.Value;
+
+        // With no dates given we return everything, however far back it goes
+        if ((from.HasValue || to.HasValue) && IsTooLong(start, end))
+        {
+            throw new DateRangeTooLongException(MaxRangeYears);
+        }
 
         var sales = db.Sales
             .AsNoTracking()
@@ -70,6 +77,10 @@ public class SalesSummaryService(SalesDbContext db) : ISalesSummaryService
             byRegion.Select(x => new NamedRevenue(x.Name, x.Revenue)).ToList(),
             topProducts.Select(x => new ProductSales(x.Name, x.Category, x.Units, x.Revenue)).ToList());
     }
+
+    // The year check comes first because AddYears throws if it goes past 9999
+    private static bool IsTooLong(DateOnly start, DateOnly end) =>
+        end.Year - start.Year >= MaxRangeYears && end > start.AddYears(MaxRangeYears);
 
     // If either end of the range is missing, use the first/last sale we have
     private async Task<(DateOnly Start, DateOnly End)?> ResolveRangeAsync(

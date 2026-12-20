@@ -42,6 +42,27 @@ public class SalesSummaryServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task No_range_given_is_not_limited_to_ten_years()
+    {
+        TestData.AddStandardSales(_db);
+        var existing = _db.Sales.First();
+        _db.Sales.Add(new Sale
+        {
+            SaleDate = new DateOnly(2010, 1, 1),
+            CustomerId = existing.CustomerId,
+            ProductId = existing.ProductId,
+            Quantity = 1,
+            UnitPrice = 10m,
+        });
+        await _db.SaveChangesAsync();
+
+        var summary = await _service.GetSummaryAsync(null, null);
+
+        Assert.Equal(new DateOnly(2010, 1, 1), summary.From);
+        Assert.Equal(340m, summary.TotalRevenue);
+    }
+
+    [Fact]
     public async Task Monthly_includes_months_with_no_sales()
     {
         TestData.AddStandardSales(_db);

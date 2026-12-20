@@ -21,6 +21,14 @@ public class SalesController(ISalesSummaryService summaryService) : ControllerBa
             return ValidationProblem(ModelState);
         }
 
-        return await summaryService.GetSummaryAsync(from, to, cancellationToken);
+        try
+        {
+            return await summaryService.GetSummaryAsync(from, to, cancellationToken);
+        }
+        catch (DateRangeTooLongException ex)
+        {
+            ModelState.AddModelError(nameof(from), ex.Message);
+            return ValidationProblem(ModelState);
+        }
     }
 }
