@@ -12,7 +12,8 @@ public static class SampleData
 
     public static async Task SeedAsync(SalesDbContext db, CancellationToken cancellationToken = default)
     {
-        if (await db.Sales.AnyAsync(cancellationToken))
+        // Checking sales isn't enough: they can be deleted while the rest is still there
+        if (await db.Regions.AnyAsync(cancellationToken) || await db.Products.AnyAsync(cancellationToken))
         {
             return;
         }
